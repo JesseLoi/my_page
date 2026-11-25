@@ -226,7 +226,7 @@
           <li><a href="#context">1. Context &amp; Goals</a></li>
           <li><a href="#data">2. Data &amp; Privacy</a></li>
           <li><a href="#approach">3. Analytical Approach</a></li>
-          <li><a href="#findings">4. Key Findings</a></li>
+          <li><a href="#findings">4. Looker Studio Visualizations from Python</a></li>
           <li><a href="#limitations">5. Limitations &amp; Next Steps</a></li>
         </ul>
       </aside>
@@ -234,32 +234,49 @@
       <article class="prose">
         <h2 id="context">1. Context &amp; Goals</h2>
         <p>
-          School districts collect rich longitudinal records across multiple assessment platforms, attendance logs, and course transcripts—yet those sources often live in separate silos. Working alongside Mercer Island School District stakeholders from January to June 2026, our goal was to unify these records and examine how early assessment benchmarks and attendance patterns relate to downstream student outcomes.
+          School districts collect many records across multiple assessment platforms, attendance logs, and course transcripts. It's easy enough to take a single dataset, join it to another dataset on a key, then inspect the results.  Working alongside Mercer Island School District stakeholders from January to June 2026, our goal was to unify these records and examine how early assessment benchmarks and attendance patterns relate to downstream student outcomes.
         </p>
 
         <h2 id="data">2. Data &amp; Privacy</h2>
         <p>
-          The analytical dataset combined de-identified longitudinal records across roughly 4,000 students, spanning:
+          The dataset combined records across roughly 4,000 students, spanning:
         </p>
         <ul>
           <li><strong>Standardized Assessments:</strong> Smarter Balanced Assessment Consortium (SBAC), i-Ready diagnostic scores, and Cognitive Abilities Test (CogAT) records.</li>
-          <li><strong>Engagement &amp; Coursework:</strong> Multi-year attendance rates, course grades, and demographic indicators.</li>
+          <li><strong>Engagement &amp; Coursework:</strong> Attendance rates, course grades, and demographic indicators.</li>
         </ul>
         <div class="callout">
           <strong>Data Governance &amp; FERPA Compliance</strong>
-          <p>All student identifiers were removed prior to analysis, and any charts or summary metrics shared publicly are aggregated at the cohort level to protect student privacy.</p>
+          <p>All student identifiers were removed prior to analysis, and any charts or summary metrics shared publicly are aggregated at the cohort level, ensuring that every metric contains an aggregate of at least 20 students to protect privacy.
+            in cases where student groups are too small (such as demographic minorities with less than 20 members), public metrics will group them together with the label "other"
+          </p>
         </div>
 
         <h2 id="approach">3. Analytical Approach</h2>
         <p>
-          <em>[Add details here on how you cleaned and linked records across years, handled missing assessment windows, engineered longitudinal growth features, and evaluated models or statistical comparisons.]</em>
+          <em>[Add details here on how you cleaned and linked records across years, handled missing assessment windows, engineered longitudinal growth features, and evaluated models or statistical comparisons.]
+            Let's discuss the analytical approach at a high level.
+            * Data consistency: Often, when data is scraped and collected for us, it often faces some porting issues to a nice csv file, due to how voluminous it can be and the potential for administrative errors along the way.
+            A few easy things to do on the Python side is to run something like a df[column].unique() method to send it out, especially in columns that are meant to have a limited number of responses. For numeric columns, we can simply to try check if it really is numeric with the .isnumeric() method.
+            * Data redundancy: I usually don't worry too much about a large amount of data. However, it can be overwhelming and often too much for some cloud storage to handle. Removing a column could make life easier for the analyst and for storage. There are a couple of ways to think about cleaning.
+            ** Manual inspection: You might find a column that's completely empty.
+            ** High collinearity: This will come up in the pairplot for numeric variables. But it can be tough to squint one's eyes. Instead, a strategy that naturally comes up is using linnear regression on the target variable. Usually, variables with low weights, or even a weight of zero, tend to either be redundant or not very helpful. This can be pretty aggressive though, so thinking about the subject matter will be important to ensuring we don't lose any data. 
+            After all, an important case could be a low-income label might be important even though to the model it matters quite little (for example if only a handful of students in the district are classified as low-income).
+            * Incomplete records: In any large organization of humans, one might find that some have records that abruply stop and may even continue later. This might be due to staff being on and offboarded in a rough manner.
+            In these cases, the data redundancy might help us if there are repeating fields across several tables.
+          </em>
         </p>
 
-        <h2 id="findings">4. Key Findings</h2>
+        <h2 id="findings">4. Results and Data Accessibility</h2>
         <p>
-          <em>[Summarize your 2–3 strongest takeaways here—for example, how i-Ready trajectories or chronic absenteeism thresholds aligned with later SBAC proficiency or course grades.]</em>
+          <em>We discuss some initial results then go into my special tool for recreating trickier visualizations.</em>
         </p>
-
+        <p>
+            When approaching Google Data Studio, originally called Google Looker, one can think of it very much like Power BI or Tableau, but targetted towards a more user-friendly experience for non-technical users as well as a smooth incorporation into the Google workspace. For organizations not using Microsoft, Google Data Studio offers a pretty good tool.
+        </p>
+        <p>
+            The main challenge with Google Data Studio is that is somewhat limited in its abilitu to transform data. Consequently, the data usually needs to be transformed before hand, especially with more complicated joins. Consequently, we needed to develop a tool that would transform the data ahead of time before uploading. We developed a an end-to-end Python script that takes in all the relevant files, combines them, then outputs a single file.
+        </p>
         <div class="figure-placeholder">
           Drop in an aggregated SVG or PNG chart here (e.g., <code>&lt;img src="cohort_trends.svg" alt="..."&gt;</code>)
         </div>
