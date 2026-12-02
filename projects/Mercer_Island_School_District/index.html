@@ -277,6 +277,10 @@
         <p>
             The main challenge with Google Data Studio is that is somewhat limited in its abilitu to transform data. Consequently, the data usually needs to be transformed before hand, especially with more complicated joins. Consequently, we needed to develop a tool that would transform the data ahead of time before uploading. We developed a an end-to-end Python script that takes in all the relevant files, combines them, then outputs a single file.
         </p>
+        <p>
+            We first decided to host this script on Streamlit which is a Python framework for building web apps. This allows us to have a simple interface for the user to upload the files, then run the script and download the output file. The user can then upload this file to Google Data Studio and create their visualizations.
+            For safety, we recommend running the script on a local machine. After all, files uploaded to the web can be like a black box. For ease, we convert the streamlit app to be opened as a simple bash script, requiring the user to simply double click and use the app. 
+        </p>
         <div class="figure-placeholder">
           Drop in an aggregated SVG or PNG chart here (e.g., <code>&lt;img src="cohort_trends.svg" alt="..."&gt;</code>)
         </div>
@@ -284,6 +288,9 @@
         <h2 id="limitations">5. Limitations &amp; Next Steps</h2>
         <p>
           <em>[Note key caveats such as cohort attrition, assessment timing differences, or why observational patterns shouldn't be read as causal.]</em>
+        </p>
+        <p>
+            While our app allows for streamlined data transformation, it remains limited insofar as the schema is constrained to the current data structure. If the district decides to change the data structure, the app will need to be updated. A long term project, and perhaps a data analyst's dream come true, would be to develop a data harmonization tool flexible enough to handle a wide range of data.
         </p>
       </article>
     </div>
